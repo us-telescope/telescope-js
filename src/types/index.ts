@@ -1,0 +1,103 @@
+export interface TelescopeConfig {
+  dsn: string;
+  environment?: string;
+  release?: string;
+  debug?: boolean;
+  maxBreadcrumbs?: number;
+  beforeSend?: (event: ErrorEvent) => ErrorEvent | null;
+  beforeBreadcrumb?: (breadcrumb: Breadcrumb) => Breadcrumb | null;
+  sampleRate?: number;
+  maxRetries?: number;
+  retryDelay?: number;
+}
+
+export interface ErrorEvent {
+  event_id: string;
+  timestamp: number;
+  level: 'error' | 'warning' | 'info' | 'debug';
+  platform: 'javascript';
+  sdk: {
+    name: string;
+    version: string;
+  };
+  exception?: {
+    values: Exception[];
+  };
+  breadcrumbs?: Breadcrumb[];
+  user?: User;
+  tags?: Record<string, string>;
+  extra?: Record<string, any>;
+  context?: {
+    runtime?: RuntimeContext;
+    os?: OSContext;
+    browser?: BrowserContext;
+    telegram?: TelegramContext;
+  };
+}
+
+export interface Exception {
+  type: string;
+  value: string;
+  stacktrace?: {
+    frames: StackFrame[];
+  };
+  mechanism?: {
+    type: string;
+    handled: boolean;
+  };
+}
+
+export interface StackFrame {
+  filename?: string;
+  function?: string;
+  lineno?: number;
+  colno?: number;
+  in_app?: boolean;
+  abs_path?: string;
+}
+
+export interface Breadcrumb {
+  timestamp: number;
+  type: 'http' | 'navigation' | 'user' | 'console' | 'error' | 'custom';
+  category?: string;
+  message?: string;
+  data?: Record<string, any>;
+  level?: 'error' | 'warning' | 'info' | 'debug';
+}
+
+export interface User {
+  id?: string;
+  username?: string;
+  email?: string;
+  ip_address?: string;
+}
+
+export interface RuntimeContext {
+  name: string;
+  version: string;
+}
+
+export interface OSContext {
+  name: string;
+  version: string;
+}
+
+export interface BrowserContext {
+  name: string;
+  version: string;
+  user_agent: string;
+}
+
+export interface TelegramContext {
+  version: string;
+  platform: string;
+  init_data?: string;
+  user_id?: string;
+  username?: string;
+}
+
+export interface Transport {
+  send(event: ErrorEvent): Promise<void>;
+}
+
+export type LogLevel = 'error' | 'warning' | 'info' | 'debug';

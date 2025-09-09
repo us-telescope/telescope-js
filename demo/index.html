@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telescope Demo - Error Monitoring for Telegram Mini Apps</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            color: #333;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .status {
+            background: #e8f5e8;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .status.success {
+            color: #2e7d32;
+        }
+
+        .controls {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn.danger {
+            background: #e74c3c;
+        }
+
+        .btn.danger:hover {
+            background: #c0392b;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .btn.warning {
+            background: #f39c12;
+        }
+
+        .btn.warning:hover {
+            background: #e67e22;
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .btn.info {
+            background: #3498db;
+        }
+
+        .btn.info:hover {
+            background: #2980b9;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .info-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .info-text {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 6px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.9rem;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        .telegram-badge {
+            display: inline-block;
+            background: #0088cc;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🔭</div>
+            <h1 class="title">Telescope</h1>
+            <p class="subtitle">Error Monitoring for Telegram Mini Apps</p>
+            <div class="telegram-badge">Telegram Mini App Ready</div>
+        </div>
+
+        <div class="status success">
+            ✅ Telescope SDK initialized successfully! Check the console for captured errors.
+        </div>
+
+        <div class="controls">
+            <button class="btn danger" onclick="triggerError()">
+                🚨 Trigger JavaScript Error
+            </button>
+            
+            <button class="btn warning" onclick="triggerAsyncError()">
+                ⚡ Trigger Async Error
+            </button>
+            
+            <button class="btn info" onclick="triggerCustomError()">
+                🎯 Trigger Custom Error
+            </button>
+            
+            <button class="btn" onclick="captureMessage()">
+                📝 Capture Custom Message
+            </button>
+            
+            <button class="btn" onclick="addBreadcrumb()">
+                🍞 Add Breadcrumb
+            </button>
+            
+            <button class="btn" onclick="setUserInfo()">
+                👤 Set User Info
+            </button>
+        </div>
+
+        <div class="info-section">
+            <div class="info-title">How to Test:</div>
+            <div class="info-text">
+                1. Click any button above to trigger different types of errors or events
+            </div>
+            <div class="info-text">
+                2. Open your browser's Developer Tools (F12) and check the Console tab
+            </div>
+            <div class="info-text">
+                3. You'll see detailed error information captured by Telescope
+            </div>
+            <div class="info-text">
+                4. Each error includes stack traces, context, and breadcrumbs
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="info-title">Integration Code:</div>
+            <div class="code">
+// Initialize Telescope
+import { init, captureException } from 'telescope';
+
+const telescope = init({
+  dsn: 'https://your-telescope-endpoint.com/your-project-id',
+  environment: 'development',
+  debug: true
+});
+
+// Capture errors manually
+try {
+  // Your code here
+} catch (error) {
+  captureException(error);
+}
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/telescope.umd.min.js"></script>
+    <script>
+        // Initialize Telescope with the built package
+        console.log('🔭 Loading Telescope SDK...');
+        
+        const telescope = Telescope.init({
+            dsn: 'console://demo',
+            environment: 'development',
+            debug: true
+        });
+
+        // Global functions for demo buttons
+        window.triggerError = function() {
+            console.log('🚨 Triggering JavaScript error...');
+            throw new Error('This is a test JavaScript error for Telescope demo');
+        };
+
+        window.triggerAsyncError = function() {
+            console.log('⚡ Triggering async error...');
+            setTimeout(() => {
+                throw new Error('This is a test async error for Telescope demo');
+            }, 100);
+        };
+
+        window.triggerCustomError = function() {
+            console.log('🎯 Triggering custom error...');
+            try {
+                // Simulate some complex error
+                const obj = null;
+                obj.someProperty.nestedProperty = 'value';
+            } catch (error) {
+                Telescope.captureException(error, {
+                    tags: {
+                        error_type: 'custom',
+                        demo: true
+                    },
+                    extra: {
+                        custom_data: 'This is custom error data'
+                    }
+                });
+            }
+        };
+
+        window.captureMessage = function() {
+            console.log('📝 Capturing custom message...');
+            Telescope.captureMessage('This is a custom message from the demo', 'info', {
+                tags: {
+                    demo: true,
+                    message_type: 'custom'
+                }
+            });
+        };
+
+        window.addBreadcrumb = function() {
+            console.log('🍞 Adding breadcrumb...');
+            Telescope.addBreadcrumb({
+                type: 'custom',
+                category: 'demo',
+                message: 'User clicked breadcrumb button',
+                data: {
+                    timestamp: Date.now(),
+                    action: 'button_click'
+                }
+            });
+        };
+
+        window.setUserInfo = function() {
+            console.log('👤 Setting user info...');
+            Telescope.setUser({
+                id: 'demo-user-123',
+                username: 'demo_user',
+                email: 'demo@telescope.dev'
+            });
+        };
+
+        // Set up global error handlers
+        window.addEventListener('error', (event) => {
+            Telescope.captureException(event.error || new Error(event.message), {
+                extra: {
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno
+                }
+            });
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            Telescope.captureException(
+                event.reason instanceof Error ? event.reason : new Error(String(event.reason)),
+                {
+                    extra: {
+                        type: 'unhandled_promise_rejection'
+                    }
+                }
+            );
+        });
+
+        console.log('🔭 Demo ready! Click the buttons above to test error capture.');
+    </script>
+</body>
+</html>
