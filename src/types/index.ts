@@ -9,6 +9,42 @@ export interface TelescopeConfig {
   sampleRate?: number;
   maxRetries?: number;
   retryDelay?: number;
+  
+  // Performance monitoring
+  performance?: {
+    enabled?: boolean;
+    webVitals?: boolean;
+    resourceTiming?: boolean;
+    memoryUsage?: boolean;
+  };
+  
+  // Session replay
+  sessionReplay?: {
+    enabled?: boolean;
+    maxDuration?: number;
+    maxEvents?: number;
+    privacy?: {
+      maskText?: boolean;
+      maskInputs?: boolean;
+      blockUrls?: string[];
+      blockSelectors?: string[];
+    };
+  };
+  
+  // Offline support
+  offline?: {
+    enabled?: boolean;
+    maxQueueSize?: number;
+    maxRetries?: number;
+    retryDelay?: number;
+  };
+  
+  // Enhanced stack traces
+  stackTrace?: {
+    sourceMaps?: boolean;
+    offline?: boolean;
+    maxDepth?: number;
+  };
 }
 
 export interface ErrorEvent {
@@ -54,6 +90,9 @@ export interface StackFrame {
   colno?: number;
   in_app?: boolean;
   abs_path?: string;
+  context?: string[];
+  vars?: Record<string, any>;
+  module?: string;
 }
 
 export interface Breadcrumb {

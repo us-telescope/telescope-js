@@ -1,36 +1,96 @@
 # 🔭 Telescope
 
-A Sentry-like error monitoring and logging system specifically designed for Telegram Mini Apps. Telescope helps you capture, track, and analyze errors in your JavaScript/TypeScript applications with detailed stack traces, context information, and breadcrumbs.
+A comprehensive, enterprise-grade error monitoring and performance tracking system specifically designed for Telegram Mini Apps. Telescope helps you capture, track, and analyze errors in your JavaScript/TypeScript applications with advanced features including performance monitoring, session replay, offline support, and enhanced debugging capabilities.
 
-## Features
+[![npm version](https://img.shields.io/npm/v/@ultron.studio/telescope.svg)](https://www.npmjs.com/package/@ultron.studio/telescope)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-- 🚨 **Error Capture**: Automatic and manual error capturing with detailed stack traces
-- 📝 **Message Logging**: Capture custom messages with different severity levels
-- 🍞 **Breadcrumbs**: Track user actions and application flow
-- 🌐 **Context Collection**: Automatic collection of runtime, OS, browser, and Telegram context
-- 📦 **Multiple Formats**: NPM package, CDN bundle, or script tag integration
-- 🔧 **Configurable**: Flexible configuration options for different environments
-- 🧪 **TypeScript Support**: Full TypeScript support with type definitions
-- 🎯 **Telegram Mini App Ready**: Specialized for Telegram Mini App environments
+## 🚀 Quick Start
+
+```bash
+npm install @ultron.studio/telescope
+```
+
+```javascript
+import { init, captureException } from '@ultron.studio/telescope';
+
+const telescope = init({
+  dsn: 'https://your-telescope-endpoint.com/your-project-id',
+  environment: 'production',
+  performance: { enabled: true },
+  sessionReplay: { enabled: true },
+  offline: { enabled: true }
+});
+
+// Capture errors with enhanced context
+captureException(new Error('Something went wrong'));
+```
+
+## ✨ Features
+
+### 🚨 **Advanced Error Capture**
+- **Enhanced Stack Traces**: Source map support, function arguments, and source code context
+- **Sensitive Data Sanitization**: Automatic redaction of passwords, tokens, and secrets
+- **Error Grouping**: Intelligent error grouping and deduplication
+- **Custom Error Types**: Support for all JavaScript error types (TypeError, ReferenceError, etc.)
+
+### 📈 **Performance Monitoring**
+- **Web Vitals**: LCP, FID, CLS, FCP tracking with real-time updates
+- **Resource Timing**: Network requests and loading performance monitoring
+- **Memory Usage**: JavaScript heap monitoring (when available)
+- **Custom Metrics**: Measure functions and async operations with detailed timing
+- **Performance Milestones**: Mark and measure custom performance points
+
+### 🎬 **Session Replay**
+- **User Interaction Tracking**: Clicks, inputs, navigation, scrolling, and resizing
+- **Privacy Controls**: Text masking, input sanitization, URL blocking, and selector filtering
+- **Event Recording**: Configurable duration and event limits
+- **Real-time Status**: Live recording indicators and controls
+
+### 📱 **Offline Support**
+- **Error Queuing**: Store errors when offline with automatic retry logic
+- **Automatic Sync**: Process queue when connection is restored
+- **Retry Logic**: Exponential backoff with configurable limits
+- **Storage Management**: Local storage with size limits and cleanup
+
+### 🍞 **Enhanced Breadcrumbs**
+- **Comprehensive Tracking**: User actions, navigation, API calls, and custom events
+- **Smart Categorization**: Automatic categorization of different event types
+- **Context Preservation**: Rich context data for better debugging
+- **Performance Integration**: Automatic performance breadcrumbs
+
+### 🌐 **Advanced Context Collection**
+- **Browser Information**: Detailed device, browser, and network data
+- **Telegram Integration**: Automatic Telegram Mini App context detection
+- **User Journey**: Navigation and interaction pattern tracking
+- **Custom Context**: Flexible context addition and management
+
+### 🔧 **Developer Experience**
+- **TypeScript Support**: Full type safety and IntelliSense
+- **React Integration**: Hooks and components for React applications
+- **Multiple Formats**: NPM package, CDN bundle, or script tag integration
+- **Flexible Configuration**: Extensive configuration options for all environments
+- **Debug Tools**: Comprehensive debugging and testing utilities
 
 ## Installation
 
 ### NPM Package
 
 ```bash
-npm install telescope
+npm install @ultron.studio/telescope
 ```
 
 ### CDN Bundle
 
 ```html
-<script src="https://cdn.telescope.dev/telescope.min.js"></script>
+<script src="https://unpkg.com/@ultron.studio/telescope@latest/dist/telescope.umd.min.js"></script>
 ```
 
 ### Script Tag
 
 ```html
-<script src="https://unpkg.com/telescope@latest/dist/telescope.umd.min.js"></script>
+<script src="https://unpkg.com/@ultron.studio/telescope@latest/dist/telescope.umd.min.js"></script>
 ```
 
 ## Quick Start
@@ -38,7 +98,7 @@ npm install telescope
 ### Basic Setup
 
 ```javascript
-import { init, captureException, captureMessage } from 'telescope';
+import { init, captureException, captureMessage } from '@ultron.studio/telescope';
 
 // Initialize Telescope
 const telescope = init({
@@ -62,7 +122,7 @@ captureMessage('User performed important action', 'info');
 ### Advanced Configuration
 
 ```javascript
-import { init } from 'telescope';
+import { init } from '@ultron.studio/telescope';
 
 const telescope = init({
   dsn: 'https://api.telescope.dev/123456',
@@ -71,6 +131,43 @@ const telescope = init({
   debug: false,
   maxBreadcrumbs: 100,
   sampleRate: 1.0,
+  
+  // Enhanced stack traces
+  stackTrace: {
+    sourceMaps: true,
+    offline: false,
+    maxDepth: 50
+  },
+  
+  // Performance monitoring
+  performance: {
+    enabled: true,
+    webVitals: true,
+    resourceTiming: true,
+    memoryUsage: true
+  },
+  
+  // Session replay
+  sessionReplay: {
+    enabled: false,
+    maxDuration: 300000, // 5 minutes
+    maxEvents: 1000,
+    privacy: {
+      maskText: true,
+      maskInputs: true,
+      blockUrls: [],
+      blockSelectors: []
+    }
+  },
+  
+  // Offline support
+  offline: {
+    enabled: true,
+    maxQueueSize: 100,
+    maxRetries: 3,
+    retryDelay: 1000
+  },
+  
   beforeSend: (event) => {
     // Filter or modify events before sending
     if (event.exception?.values?.[0]?.value?.includes('ignore')) {
@@ -180,6 +277,196 @@ setContext('custom', {
 });
 ```
 
+## 🚀 Enhanced Features API
+
+### Performance Monitoring
+
+#### `getPerformanceMetrics(): PerformanceMetrics`
+
+Get current performance metrics including Web Vitals.
+
+```javascript
+const metrics = getPerformanceMetrics();
+console.log('LCP:', metrics.lcp);
+console.log('FID:', metrics.fid);
+console.log('CLS:', metrics.cls);
+```
+
+#### `measurePerformance<T>(name: string, fn: () => T): T`
+
+Measure the execution time of a function.
+
+```javascript
+const result = measurePerformance('data-processing', () => {
+  // Your expensive operation
+  return processLargeDataset(data);
+});
+```
+
+#### `measurePerformanceAsync<T>(name: string, fn: () => Promise<T>): Promise<T>`
+
+Measure the execution time of an async function.
+
+```javascript
+const result = await measurePerformanceAsync('api-call', async () => {
+  return await fetch('/api/data');
+});
+```
+
+#### `markPerformance(name: string): void`
+
+Mark a performance milestone.
+
+```javascript
+markPerformance('user-interaction-start');
+// ... some operation
+const duration = measureBetween('user-interaction-start', 'user-interaction-end');
+```
+
+### Session Replay
+
+#### `startSessionReplay(): void`
+
+Start recording user interactions.
+
+```javascript
+startSessionReplay();
+```
+
+#### `stopSessionReplay(): void`
+
+Stop recording user interactions.
+
+```javascript
+stopSessionReplay();
+```
+
+#### `getSessionEvents(): SessionEvent[]`
+
+Get recorded session events.
+
+```javascript
+const events = getSessionEvents();
+console.log('Recorded events:', events);
+```
+
+### Offline Support
+
+#### `isOffline(): boolean`
+
+Check if the application is currently offline.
+
+```javascript
+if (isOffline()) {
+  console.log('App is offline, errors will be queued');
+}
+```
+
+#### `getOfflineQueueSize(): number`
+
+Get the number of events in the offline queue.
+
+```javascript
+const queueSize = getOfflineQueueSize();
+console.log(`${queueSize} events queued for sync`);
+```
+
+#### `processOfflineQueue(): Promise<void>`
+
+Manually process the offline queue.
+
+```javascript
+await processOfflineQueue();
+console.log('Offline queue processed');
+```
+
+### Enhanced Error Capture
+
+#### Enhanced Stack Traces
+
+Telescope automatically captures enhanced stack traces with:
+- Source code context
+- Function arguments (sanitized)
+- Module information
+- Source map support
+
+```javascript
+// Errors automatically include enhanced context
+try {
+  throw new Error('Something went wrong');
+} catch (error) {
+  captureException(error); // Enhanced stack trace included
+}
+```
+
+### React Integration
+
+#### Hooks
+
+```javascript
+import { 
+  useTelescope, 
+  useErrorHandler, 
+  usePerformanceMonitoring,
+  useSessionReplay,
+  useOfflineStatus 
+} from '@ultron.studio/telescope';
+
+function MyComponent() {
+  const { handleError } = useErrorHandler();
+  const { metrics, measure } = usePerformanceMonitoring();
+  const { startRecording, stopRecording } = useSessionReplay();
+  const { isOffline, queueSize } = useOfflineStatus();
+  
+  // Your component logic
+}
+```
+
+#### Components
+
+```javascript
+import { 
+  TelescopeErrorBoundary,
+  TelescopePerformanceMonitor,
+  TelescopeOfflineIndicator 
+} from '@ultron.studio/telescope';
+
+function App() {
+  return (
+    <TelescopeErrorBoundary>
+      <TelescopeOfflineIndicator>
+        <TelescopePerformanceMonitor componentName="App">
+          {/* Your app content */}
+        </TelescopePerformanceMonitor>
+      </TelescopeOfflineIndicator>
+    </TelescopeErrorBoundary>
+  );
+}
+```
+
+## 🎯 Why Choose Telescope?
+
+### **Enterprise-Grade Features**
+- **Comprehensive Error Monitoring**: Advanced stack traces, source maps, and context collection
+- **Performance Tracking**: Real-time Web Vitals and custom performance metrics
+- **Session Replay**: Complete user interaction recording with privacy controls
+- **Offline Support**: Reliable error queuing and automatic synchronization
+- **React Integration**: Seamless integration with React applications
+
+### **Developer Experience**
+- **TypeScript Support**: Full type safety and excellent IntelliSense
+- **Flexible Configuration**: Extensive configuration options for all environments
+- **Multiple Integration Methods**: NPM package, CDN, or script tag
+- **Comprehensive Documentation**: Detailed API reference and examples
+- **Live Demos**: Interactive demos showcasing all features
+
+### **Production Ready**
+- **Sensitive Data Protection**: Automatic sanitization of passwords and tokens
+- **Error Grouping**: Intelligent error deduplication and grouping
+- **Performance Optimized**: Minimal impact on application performance
+- **Browser Compatibility**: Support for all modern browsers
+- **Telegram Mini App Optimized**: Specialized for Telegram Mini App environments
+
 ## Telegram Mini App Integration
 
 Telescope automatically detects and captures Telegram Mini App context:
@@ -190,6 +477,9 @@ Telescope automatically detects and captures Telegram Mini App context:
 // - Platform information
 // - User data from initData
 // - Mini app specific context
+// - Performance metrics
+// - User interactions
+// - Network conditions
 ```
 
 ## Development
@@ -228,12 +518,28 @@ npm test -- telescope.test.ts
 
 ## Demo
 
-Open `demo/index.html` in your browser to see Telescope in action. The demo includes:
+### Basic Demo
+Open `demo/index.html` in your browser to see the basic Telescope features:
 
 - Error triggering buttons
 - Console output showing captured errors
 - Breadcrumb tracking
 - User context management
+
+### Enhanced Demo
+Open `demo/enhanced-demo.html` in your browser to see all advanced features:
+
+- **Real-time Performance Metrics**: Live Web Vitals display (LCP, FID, CLS, FCP)
+- **Interactive Error Testing**: Various error types with enhanced stack traces
+- **Session Replay Controls**: Start/stop recording with event tracking
+- **Offline Simulation**: Test offline queuing and automatic sync
+- **Breadcrumb Testing**: User action and navigation tracking
+- **Advanced Features**: Error filtering, context collection, and sampling
+- **Status Indicators**: Connection status, recording status, and queue size
+- **Performance Monitoring**: Custom measurements and Web Vitals tracking
+
+### Live Demo
+You can also test the enhanced demo online at: **http://localhost:8080/demo/enhanced-demo.html** (when running locally)
 
 ## Browser Support
 
@@ -256,11 +562,26 @@ MIT License - see LICENSE file for details.
 
 ## Roadmap
 
-- [ ] Performance monitoring
-- [ ] Network request tracking
-- [ ] User session replay
-- [ ] Advanced filtering and grouping
-- [ ] Real-time error notifications
-- [ ] Integration with popular frameworks (React, Vue, Angular)
-- [ ] Mobile app support
-- [ ] Advanced analytics dashboard
+### ✅ Completed Features
+- [x] **Performance monitoring** - Web Vitals, custom metrics, resource timing
+- [x] **User session replay** - Interaction tracking with privacy controls
+- [x] **Advanced filtering and grouping** - Client-side filtering and error grouping
+- [x] **React integration** - Hooks and components for React applications
+- [x] **Enhanced error capture** - Source maps, context, and sensitive data sanitization
+- [x] **Offline support** - Error queuing and automatic sync
+- [x] **Advanced breadcrumbs** - Comprehensive user action tracking
+
+### 🚧 In Progress
+- [ ] **Backend data ingestion service** - Python-based API for processing errors
+- [ ] **Real-time error notifications** - Live error alerts and monitoring
+- [ ] **Advanced analytics dashboard** - Comprehensive error analytics and insights
+
+### 📋 Planned Features
+- [ ] **Network request tracking** - HTTP request monitoring and performance
+- [ ] **Vue.js integration** - Hooks and components for Vue applications
+- [ ] **Angular integration** - Services and components for Angular applications
+- [ ] **Mobile app support** - React Native and Flutter SDKs
+- [ ] **Telegram bot integration** - Error notifications via Telegram bot
+- [ ] **Advanced error grouping** - ML-powered error clustering and deduplication
+- [ ] **Custom dashboards** - Configurable monitoring dashboards
+- [ ] **Team collaboration** - Multi-user error management and assignment

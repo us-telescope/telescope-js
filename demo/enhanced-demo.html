@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telescope Enhanced Demo - Advanced Features</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: 300;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .feature-card {
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            background: #f8f9fa;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .feature-card h3 {
+            margin: 0 0 15px 0;
+            color: #2c3e50;
+            font-size: 1.3em;
+        }
+        
+        .feature-card p {
+            margin: 0 0 15px 0;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+        
+        .demo-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .demo-button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .demo-button.primary {
+            background: #007bff;
+            color: white;
+        }
+        
+        .demo-button.primary:hover {
+            background: #0056b3;
+        }
+        
+        .demo-button.danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .demo-button.danger:hover {
+            background: #c82333;
+        }
+        
+        .demo-button.warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        
+        .demo-button.warning:hover {
+            background: #e0a800;
+        }
+        
+        .demo-button.success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .demo-button.success:hover {
+            background: #218838;
+        }
+        
+        .demo-button.info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .demo-button.info:hover {
+            background: #138496;
+        }
+        
+        .metrics-display {
+            background: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e1e5e9;
+        }
+        
+        .metric-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .metric-label {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        
+        .status-indicators {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e1e5e9;
+        }
+        
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+        
+        .status-dot.online {
+            background: #28a745;
+        }
+        
+        .status-dot.offline {
+            background: #dc3545;
+        }
+        
+        .status-dot.recording {
+            background: #ffc107;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .console-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+        
+        .console-output .log {
+            color: #d4d4d4;
+        }
+        
+        .console-output .warn {
+            color: #ffc107;
+        }
+        
+        .console-output .error {
+            color: #f85149;
+        }
+        
+        .console-output .info {
+            color: #79c0ff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔭 Telescope Enhanced Demo</h1>
+            <p>Advanced Error Monitoring & Performance Tracking for Telegram Mini Apps</p>
+        </div>
+        
+        <div class="content">
+            <!-- Status Indicators -->
+            <div class="status-indicators">
+                <div class="status-item">
+                    <div class="status-dot online" id="connectionStatus"></div>
+                    <span>Connection: <span id="connectionText">Online</span></span>
+                </div>
+                <div class="status-item">
+                    <div class="status-dot" id="recordingStatus"></div>
+                    <span>Session Replay: <span id="recordingText">Stopped</span></span>
+                </div>
+                <div class="status-item">
+                    <span>Offline Queue: <span id="queueSize">0</span> events</span>
+                </div>
+            </div>
+            
+            <!-- Performance Metrics -->
+            <div class="metrics-display">
+                <h3>📊 Performance Metrics</h3>
+                <div class="metrics-grid" id="performanceMetrics">
+                    <div class="metric-item">
+                        <div class="metric-value" id="lcpValue">--</div>
+                        <div class="metric-label">LCP (ms)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="fidValue">--</div>
+                        <div class="metric-label">FID (ms)</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="clsValue">--</div>
+                        <div class="metric-label">CLS</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value" id="fcpValue">--</div>
+                        <div class="metric-label">FCP (ms)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Feature Cards -->
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h3>🚨 Error Capture</h3>
+                    <p>Test various types of JavaScript errors with enhanced stack trace parsing and source map support.</p>
+                    <div class="demo-buttons">
+                        <button class="demo-button danger" onclick="triggerTypeError()">Type Error</button>
+                        <button class="demo-button danger" onclick="triggerReferenceError()">Reference Error</button>
+                        <button class="demo-button danger" onclick="triggerRangeError()">Range Error</button>
+                        <button class="demo-button danger" onclick="triggerAsyncError()">Async Error</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📈 Performance Monitoring</h3>
+                    <p>Measure and track Web Vitals, resource loading, and custom performance metrics.</p>
+                    <div class="demo-buttons">
+                        <button class="demo-button primary" onclick="measureCustomPerformance()">Measure Function</button>
+                        <button class="demo-button primary" onclick="measureAsyncPerformance()">Measure Async</button>
+                        <button class="demo-button primary" onclick="markPerformance()">Mark Performance</button>
+                        <button class="demo-button primary" onclick="updatePerformanceMetrics()">Refresh Metrics</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🎬 Session Replay</h3>
+                    <p>Record user interactions, clicks, and navigation for debugging and analysis.</p>
+                    <div class="demo-buttons">
+                        <button class="demo-button success" onclick="startSessionReplay()">Start Recording</button>
+                        <button class="demo-button warning" onclick="stopSessionReplay()">Stop Recording</button>
+                        <button class="demo-button info" onclick="showSessionEvents()">View Events</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📱 Offline Support</h3>
+                    <p>Queue errors when offline and sync when connection is restored.</p>
+                    <div class="demo-buttons">
+                        <button class="demo-button info" onclick="simulateOffline()">Simulate Offline</button>
+                        <button class="demo-button success" onclick="simulateOnline()">Simulate Online</button>
+                        <button class="demo-button primary" onclick="processOfflineQueue()">Process Queue</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🍞 Breadcrumbs</h3>
+                    <p>Track user actions, API calls, and navigation for better error context.</p>
+                    <div class="demo-buttons">
+                        <button class="demo-button primary" onclick="addUserBreadcrumb()">User Action</button>
+                        <button class="demo-button primary" onclick="addNavigationBreadcrumb()">Navigation</button>
+                        <button class="demo-button primary" onclick="addCustomBreadcrumb()">Custom Event</button>
+                    </div>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🔧 Advanced Features</h3>
+                    <p>Test enhanced error processing, filtering, and context collection.</p>
+                    <div class="demo-buttons">
+                        <button class="demo-button warning" onclick="testErrorFiltering()">Error Filtering</button>
+                        <button class="demo-button info" onclick="testContextCollection()">Context Collection</button>
+                        <button class="demo-button primary" onclick="testSampling()">Sampling Test</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Console Output -->
+            <div class="console-output" id="consoleOutput">
+                <div class="log">🔭 Telescope Enhanced Demo loaded successfully!</div>
+                <div class="info">All advanced features are now available.</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../dist/telescope.umd.min.js"></script>
+    <script>
+        // Initialize Telescope with enhanced features
+        console.log('🔭 Initializing Telescope with enhanced features...');
+        
+        const telescope = Telescope.init({
+            dsn: 'console://enhanced-demo',
+            environment: 'development',
+            debug: true,
+            sampleRate: 1.0,
+            maxBreadcrumbs: 50,
+            
+            // Enhanced stack traces
+            stackTrace: {
+                sourceMaps: true,
+                offline: false,
+                maxDepth: 50
+            },
+            
+            // Performance monitoring
+            performance: {
+                enabled: true,
+                webVitals: true,
+                resourceTiming: true,
+                memoryUsage: true
+            },
+            
+            // Session replay
+            sessionReplay: {
+                enabled: true,
+                maxDuration: 300000, // 5 minutes
+                maxEvents: 1000,
+                privacy: {
+                    maskText: true,
+                    maskInputs: true,
+                    blockUrls: [],
+                    blockSelectors: []
+                }
+            },
+            
+            // Offline support
+            offline: {
+                enabled: true,
+                maxQueueSize: 100,
+                maxRetries: 3,
+                retryDelay: 1000
+            },
+            
+            beforeSend: (event) => {
+                console.log('🔭 BeforeSend hook:', event);
+                return event;
+            },
+            
+            beforeBreadcrumb: (breadcrumb) => {
+                console.log('🍞 BeforeBreadcrumb hook:', breadcrumb);
+                return breadcrumb;
+            }
+        });
+
+        // Global error handlers
+        window.addEventListener('error', (event) => {
+            console.log('🚨 Global error caught:', event.error);
+            Telescope.captureException(event.error || new Error(event.message), {
+                extra: {
+                    filename: event.filename,
+                    lineno: event.lineno,
+                    colno: event.colno
+                }
+            });
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            console.log('🚨 Unhandled rejection caught:', event.reason);
+            Telescope.captureException(
+                event.reason instanceof Error ? event.reason : new Error(String(event.reason)),
+                {
+                    extra: {
+                        type: 'unhandled_promise_rejection'
+                    }
+                }
+            );
+        });
+
+        // Update UI elements
+        function updateUI() {
+            // Update connection status
+            const isOnline = !Telescope.isOffline();
+            document.getElementById('connectionStatus').className = `status-dot ${isOnline ? 'online' : 'offline'}`;
+            document.getElementById('connectionText').textContent = isOnline ? 'Online' : 'Offline';
+            
+            // Update queue size
+            document.getElementById('queueSize').textContent = Telescope.getOfflineQueueSize();
+            
+            // Update performance metrics
+            const metrics = Telescope.getPerformanceMetrics();
+            document.getElementById('lcpValue').textContent = metrics.lcp ? metrics.lcp.toFixed(2) : '--';
+            document.getElementById('fidValue').textContent = metrics.fid ? metrics.fid.toFixed(2) : '--';
+            document.getElementById('clsValue').textContent = metrics.cls ? metrics.cls.toFixed(3) : '--';
+            document.getElementById('fcpValue').textContent = metrics.fcp ? metrics.fcp.toFixed(2) : '--';
+        }
+
+        // Update UI every second
+        setInterval(updateUI, 1000);
+        updateUI();
+
+        // Demo functions
+        function triggerTypeError() {
+            console.log('🚨 Triggering TypeError...');
+            try {
+                const obj = {};
+                obj.method(); // TypeError: obj.method is not a function
+            } catch (error) {
+                Telescope.captureException(error);
+            }
+        }
+
+        function triggerReferenceError() {
+            console.log('🚨 Triggering ReferenceError...');
+            try {
+                console.log(undefinedVariable); // ReferenceError
+            } catch (error) {
+                Telescope.captureException(error);
+            }
+        }
+
+        function triggerRangeError() {
+            console.log('🚨 Triggering RangeError...');
+            try {
+                const arr = new Array(-1); // RangeError
+            } catch (error) {
+                Telescope.captureException(error);
+            }
+        }
+
+        function triggerAsyncError() {
+            console.log('🚨 Triggering async error...');
+            setTimeout(() => {
+                throw new Error('This is an async error for testing');
+            }, 100);
+        }
+
+        function measureCustomPerformance() {
+            console.log('📈 Measuring custom performance...');
+            const result = Telescope.measurePerformance('custom-operation', () => {
+                // Simulate some work
+                let sum = 0;
+                for (let i = 0; i < 1000000; i++) {
+                    sum += Math.random();
+                }
+                return sum;
+            });
+            console.log('📈 Performance measurement result:', result);
+        }
+
+        function measureAsyncPerformance() {
+            console.log('📈 Measuring async performance...');
+            Telescope.measurePerformanceAsync('async-operation', async () => {
+                await new Promise(resolve => setTimeout(resolve, 100));
+                return 'Async operation completed';
+            }).then(result => {
+                console.log('📈 Async performance measurement result:', result);
+            });
+        }
+
+        function markPerformance() {
+            console.log('📈 Marking performance milestone...');
+            Telescope.markPerformance('user-interaction');
+            setTimeout(() => {
+                const duration = Telescope.measureBetween('user-interaction', 'user-interaction');
+                console.log('📈 Performance duration:', duration);
+            }, 100);
+        }
+
+        function updatePerformanceMetrics() {
+            console.log('📈 Updating performance metrics...');
+            updateUI();
+        }
+
+        function startSessionReplay() {
+            console.log('🎬 Starting session replay...');
+            Telescope.startSessionReplay();
+            document.getElementById('recordingStatus').className = 'status-dot recording';
+            document.getElementById('recordingText').textContent = 'Recording';
+        }
+
+        function stopSessionReplay() {
+            console.log('🎬 Stopping session replay...');
+            Telescope.stopSessionReplay();
+            document.getElementById('recordingStatus').className = 'status-dot';
+            document.getElementById('recordingText').textContent = 'Stopped';
+        }
+
+        function showSessionEvents() {
+            console.log('🎬 Session events:', Telescope.getSessionEvents());
+        }
+
+        function simulateOffline() {
+            console.log('📱 Simulating offline mode...');
+            Object.defineProperty(navigator, 'onLine', {
+                writable: true,
+                value: false
+            });
+            window.dispatchEvent(new Event('offline'));
+        }
+
+        function simulateOnline() {
+            console.log('📱 Simulating online mode...');
+            Object.defineProperty(navigator, 'onLine', {
+                writable: true,
+                value: true
+            });
+            window.dispatchEvent(new Event('online'));
+        }
+
+        function processOfflineQueue() {
+            console.log('📱 Processing offline queue...');
+            Telescope.processOfflineQueue();
+        }
+
+        function addUserBreadcrumb() {
+            console.log('🍞 Adding user breadcrumb...');
+            Telescope.addBreadcrumb({
+                type: 'user',
+                category: 'action',
+                message: 'User clicked demo button',
+                data: { button: 'user-breadcrumb' }
+            });
+        }
+
+        function addNavigationBreadcrumb() {
+            console.log('🍞 Adding navigation breadcrumb...');
+            Telescope.addBreadcrumb({
+                type: 'navigation',
+                category: 'navigation',
+                message: 'User navigated to enhanced demo',
+                data: { url: window.location.href }
+            });
+        }
+
+        function addCustomBreadcrumb() {
+            console.log('🍞 Adding custom breadcrumb...');
+            Telescope.addBreadcrumb({
+                type: 'custom',
+                category: 'demo',
+                message: 'Custom demo event triggered',
+                data: { timestamp: Date.now() }
+            });
+        }
+
+        function testErrorFiltering() {
+            console.log('🔧 Testing error filtering...');
+            // This would test the beforeSend hook filtering
+            Telescope.captureMessage('Test message for filtering', 'info');
+        }
+
+        function testContextCollection() {
+            console.log('🔧 Testing context collection...');
+            Telescope.setUser({ id: 'demo-user', username: 'demo' });
+            Telescope.setTag('feature', 'enhanced-demo');
+            Telescope.setContext('demo', { enhanced: true });
+        }
+
+        function testSampling() {
+            console.log('🔧 Testing sampling...');
+            for (let i = 0; i < 10; i++) {
+                Telescope.captureMessage(`Sampling test ${i}`, 'info');
+            }
+        }
+
+        // Add some demo breadcrumbs on load
+        Telescope.addBreadcrumb({
+            type: 'navigation',
+            category: 'navigation',
+            message: 'Enhanced demo page loaded',
+            data: { url: window.location.href }
+        });
+
+        console.log('🔭 Enhanced demo ready! All features are available.');
+    </script>
+</body>
+</html>

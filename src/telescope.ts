@@ -4,6 +4,9 @@ import { ContextCollector } from './utils/context';
 import { HttpTransport } from './transport/http';
 import { ConsoleTransport } from './transport/console';
 import { BreadcrumbManager } from './breadcrumb';
+import { PerformanceMonitor } from './utils/performance';
+import { SessionReplay } from './utils/session-replay';
+import { OfflineManager } from './utils/offline';
 
 export class Telescope {
   private config: TelescopeConfig;
@@ -19,6 +22,34 @@ export class Telescope {
       sampleRate: 1.0,
       maxRetries: 3,
       retryDelay: 1000,
+      performance: {
+        enabled: true,
+        webVitals: true,
+        resourceTiming: true,
+        memoryUsage: true
+      },
+      sessionReplay: {
+        enabled: false,
+        maxDuration: 300000, // 5 minutes
+        maxEvents: 1000,
+        privacy: {
+          maskText: true,
+          maskInputs: true,
+          blockUrls: [],
+          blockSelectors: []
+        }
+      },
+      offline: {
+        enabled: true,
+        maxQueueSize: 100,
+        maxRetries: 3,
+        retryDelay: 1000
+      },
+      stackTrace: {
+        sourceMaps: true,
+        offline: false,
+        maxDepth: 50
+      },
       ...config
     };
 
@@ -45,10 +76,35 @@ export class Telescope {
     this.setupConsoleInterception();
     this.setupUnhandledRejectionHandler();
     
+    // Initialize performance monitoring
+    if (this.config.performance?.enabled) {
+      PerformanceMonitor.initialize();
+    }
+    
+    // Initialize session replay
+    if (this.config.sessionReplay?.enabled) {
+      SessionReplay.initialize({
+        enabled: this.config.sessionReplay.enabled,
+        maxDuration: this.config.sessionReplay.maxDuration || 300000,
+        maxEvents: this.config.sessionReplay.maxEvents || 1000,
+        privacy: {
+          maskText: this.config.sessionReplay.privacy?.maskText ?? true,
+          maskInputs: this.config.sessionReplay.privacy?.maskInputs ?? true,
+          blockUrls: this.config.sessionReplay.privacy?.blockUrls || [],
+          blockSelectors: this.config.sessionReplay.privacy?.blockSelectors || []
+        }
+      });
+    }
+    
+    // Initialize offline support
+    if (this.config.offline?.enabled) {
+      OfflineManager.initialize(this.config.offline);
+    }
+    
     this.isInitialized = true;
 
     if (this.config.debug) {
-      console.log('🔭 Telescope initialized');
+      console.log('🔭 Telescope initialized with enhanced features');
     }
   }
 
@@ -117,7 +173,7 @@ export class Telescope {
         return;
       }
 
-      const exception = await StackTraceParser.parseError(error);
+      const exception = await StackTraceParser.parseError(error, this.config.stackTrace);
       
       const event: ErrorEvent = {
         event_id: this.generateEventId(),
@@ -137,6 +193,10 @@ export class Telescope {
           os: ContextCollector.getOSContext(),
           browser: ContextCollector.getBrowserContext(),
           telegram: ContextCollector.getTelegramContext() || undefined
+        },
+        extra: {
+          ...this.getPerformanceMetricsData(),
+          ...context?.extra
         },
         ...context
       };
@@ -269,6 +329,72 @@ export class Telescope {
   isReady(): boolean {
     return this.isInitialized;
   }
+
+  // Performance monitoring
+  getPerformanceMetrics() {
+    return PerformanceMonitor.getMetrics();
+  }
+
+  measurePerformance<T>(name: string, fn: () => T): T {
+    return PerformanceMonitor.measure(name, fn) as T;
+  }
+
+  async measurePerformanceAsync<T>(name: string, fn: () => Promise<T>): Promise<T> {
+    return PerformanceMonitor.measureAsync(name, fn) as Promise<T>;
+  }
+
+  markPerformance(name: string): void {
+    PerformanceMonitor.mark(name);
+  }
+
+  measureBetween(startMark: string, endMark: string): number | null {
+    return PerformanceMonitor.measureBetween(startMark, endMark);
+  }
+
+  // Session replay
+  startSessionReplay(): void {
+    SessionReplay.startRecording();
+  }
+
+  stopSessionReplay(): void {
+    SessionReplay.stopRecording();
+  }
+
+  getSessionEvents() {
+    return SessionReplay.getEvents();
+  }
+
+  // Offline support
+  isOffline(): boolean {
+    return !OfflineManager.isConnected();
+  }
+
+  getOfflineQueueSize(): number {
+    return OfflineManager.getQueueSize();
+  }
+
+  processOfflineQueue(): Promise<void> {
+    return OfflineManager.processQueue();
+  }
+
+  // Enhanced breadcrumbs
+  addPerformanceBreadcrumb(): void {
+    this.addBreadcrumb(PerformanceMonitor.addBreadcrumb());
+  }
+
+  addSessionReplayBreadcrumb(): void {
+    this.addBreadcrumb(SessionReplay.getBreadcrumb());
+  }
+
+  // Private helper methods
+  private getPerformanceMetricsData() {
+    if (this.config.performance?.enabled) {
+      return {
+        performance: PerformanceMonitor.getMetrics()
+      };
+    }
+    return {};
+  }
 }
 
 // Global instance management
@@ -334,4 +460,85 @@ export function setContext(key: string, context: any): void {
     return;
   }
   globalTelescope.setContext(key, context);
+}
+
+// Performance monitoring
+export function getPerformanceMetrics() {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return {};
+  }
+  return globalTelescope.getPerformanceMetrics();
+}
+
+export function measurePerformance<T>(name: string, fn: () => T): T {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return fn();
+  }
+  return globalTelescope.measurePerformance(name, fn);
+}
+
+export function measurePerformanceAsync<T>(name: string, fn: () => Promise<T>): Promise<T> {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return fn();
+  }
+  return globalTelescope.measurePerformanceAsync(name, fn);
+}
+
+export function markPerformance(name: string): void {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return;
+  }
+  globalTelescope.markPerformance(name);
+}
+
+// Session replay
+export function startSessionReplay(): void {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return;
+  }
+  globalTelescope.startSessionReplay();
+}
+
+export function stopSessionReplay(): void {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return;
+  }
+  globalTelescope.stopSessionReplay();
+}
+
+export function getSessionEvents() {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return [];
+  }
+  return globalTelescope.getSessionEvents();
+}
+
+// Offline support
+export function isOffline(): boolean {
+  if (!globalTelescope) {
+    return false;
+  }
+  return globalTelescope.isOffline();
+}
+
+export function getOfflineQueueSize(): number {
+  if (!globalTelescope) {
+    return 0;
+  }
+  return globalTelescope.getOfflineQueueSize();
+}
+
+export function processOfflineQueue(): Promise<void> {
+  if (!globalTelescope) {
+    console.warn('🔭 Telescope not initialized. Call init() first.');
+    return Promise.resolve();
+  }
+  return globalTelescope.processOfflineQueue();
 }
