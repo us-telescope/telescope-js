@@ -55,13 +55,13 @@ export default [
       {
         file: 'dist/telescope.standalone.js',
         format: 'iife',
-        sourcemap: true,
+        sourcemap: false,
         name: 'Telescope'
       },
       {
         file: 'dist/telescope.standalone.min.js',
         format: 'iife',
-        sourcemap: true,
+        sourcemap: false,
         name: 'Telescope',
         plugins: [terser()]
       }
