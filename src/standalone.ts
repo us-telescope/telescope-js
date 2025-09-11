@@ -48,6 +48,8 @@ interface ErrorEvent {
   timestamp: number;
   level: string;
   platform: string;
+  project_id: string;
+  message?: string;
   sdk: {
     name: string;
     version: string;
@@ -59,6 +61,17 @@ interface ErrorEvent {
   context?: any;
   extra?: any;
   tags?: any;
+  user?: {
+    id?: string;
+    username?: string;
+    email?: string;
+  };
+  request?: {
+    url?: string;
+    method?: string;
+    headers?: Record<string, string>;
+  };
+  session_id?: string;
 }
 
 interface LogLevel {
@@ -276,7 +289,23 @@ class HttpTransport {
 
   async send(event: ErrorEvent) {
     const url = this.parseDSN(this.dsn);
-    const body = JSON.stringify(event);
+    // Transform event to match backend API format
+    const backendEvent = {
+      project_id: event.project_id,
+      event_type: 'error',
+      level: event.level,
+      message: this.extractMessage(event),
+      exception_type: this.extractExceptionType(event),
+      stack_trace: this.extractStackTrace(event),
+      context: this.extractContext(event),
+      user_id: event.user?.id || null,
+      session_id: event.session_id || null,
+      url: event.request?.url || window.location.href,
+      user_agent: navigator.userAgent,
+      timestamp: new Date(event.timestamp).toISOString()
+    };
+    
+    const body = JSON.stringify(backendEvent);
     let lastError: Error | null = null;
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
@@ -320,6 +349,50 @@ class HttpTransport {
     } catch (error) {
       throw new Error(`Invalid DSN: ${dsn}`);
     }
+  }
+
+  extractMessage(event: ErrorEvent): string {
+    if (event.exception?.values?.[0]?.value) {
+      return event.exception.values[0].value;
+    }
+    if (event.message) {
+      return event.message;
+    }
+    return 'Unknown error';
+  }
+
+  extractExceptionType(event: ErrorEvent): string | null {
+    if (event.exception?.values?.[0]?.type) {
+      return event.exception.values[0].type;
+    }
+    return null;
+  }
+
+  extractStackTrace(event: ErrorEvent): string | null {
+    if (event.exception?.values?.[0]?.stacktrace?.frames) {
+      return event.exception.values[0].stacktrace.frames
+        .map((frame: any) => `    at ${frame.function || 'anonymous'} (${frame.filename}:${frame.lineno}:${frame.colno})`)
+        .join('\n');
+    }
+    return null;
+  }
+
+  extractContext(event: ErrorEvent): any {
+    const context: any = {
+      platform: event.platform,
+      sdk: event.sdk,
+      breadcrumbs: event.breadcrumbs
+    };
+
+    if (event.extra) {
+      Object.assign(context, event.extra);
+    }
+
+    if (event.tags) {
+      context.tags = event.tags;
+    }
+
+    return context;
   }
 
   delay(ms: number) {
@@ -438,6 +511,7 @@ class Telescope {
   private config: TelescopeConfig;
   private breadcrumbManager: BreadcrumbManager;
   private transport: HttpTransport | ConsoleTransport;
+  private projectId: string;
 
   constructor(config: TelescopeConfig) {
     this.isInitialized = false;
@@ -478,6 +552,9 @@ class Telescope {
       },
       ...config
     };
+    
+    // Extract project ID from DSN or config
+    this.projectId = this.extractProjectIdFromDSN(config.dsn || '') || 'unknown';
 
     this.breadcrumbManager = new BreadcrumbManager(this.config.maxBreadcrumbs);
     
@@ -577,6 +654,7 @@ class Telescope {
         timestamp: Date.now(),
         level: 'error',
         platform: 'javascript',
+        project_id: this.projectId,
         sdk: {
           name: 'telescope-js',
           version: '0.1.0'
@@ -629,6 +707,7 @@ class Telescope {
         timestamp: Date.now(),
         level: level,
         platform: 'javascript',
+        project_id: this.projectId,
         sdk: {
           name: 'telescope-js',
           version: '0.1.0'
@@ -706,6 +785,15 @@ class Telescope {
   generateEventId() {
     return Math.random().toString(36).substring(2, 15) + 
            Math.random().toString(36).substring(2, 15);
+  }
+
+  extractProjectIdFromDSN(dsn: string): string | null {
+    try {
+      const url = new URL(dsn);
+      return url.searchParams.get('project') || url.searchParams.get('p') || null;
+    } catch (e) {
+      return null;
+    }
   }
 
   getConfig() {
@@ -888,8 +976,8 @@ function extractConfigFromScript(): AutoInitConfig {
 }
 
 function buildDSN(projectId: string, endpoint?: string): string {
-  const baseEndpoint = endpoint || 'https://api.telescope.com';
-  return `${baseEndpoint}/api/v1/events/${projectId}`;
+  const baseEndpoint = endpoint || 'http://localhost:8080';
+  return `${baseEndpoint}/api/v1/events`;
 }
 
 function autoInit(): void {
@@ -905,7 +993,7 @@ function autoInit(): void {
     
     const config: TelescopeConfig = {
       ...DEFAULT_CONFIG,
-      dsn: buildDSN(projectId, scriptConfig.endpoint),
+      dsn: buildDSN(projectId, scriptConfig.endpoint) + `?project=${projectId}`,
       environment: scriptConfig.environment || DEFAULT_CONFIG.environment || 'production',
       debug: scriptConfig.debug || DEFAULT_CONFIG.debug || false
     } as TelescopeConfig;

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telescope Project Integration Test</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 10px;
+        }
+        button:hover {
+            background: #005a9e;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔭 Telescope Project Integration Test</h1>
+        
+        <p><strong>Project ID:</strong> <code>4fde74a0-7da3-4df2-b21d-15a0c37084c2</code></p>
+        <p><strong>Backend URL:</strong> <code>http://localhost:8080</code></p>
+        
+        <h2>Test Error Capture</h2>
+        <p>Click the buttons below to test different types of errors:</p>
+        
+        <button onclick="testJavaScriptError()">Test JavaScript Error</button>
+        <button onclick="testTypeError()">Test TypeError</button>
+        <button onclick="testReferenceError()">Test ReferenceError</button>
+        <button onclick="testCustomError()">Test Custom Error</button>
+        <button onclick="testAsyncError()">Test Async Error</button>
+        <button onclick="testPromiseRejection()">Test Promise Rejection</button>
+        
+        <h2>Test Manual Error Capture</h2>
+        <button onclick="captureManualError()">Capture Manual Error</button>
+        <button onclick="captureMessage()">Capture Message</button>
+        
+        <h2>Console Output</h2>
+        <div id="result" class="result info" style="display: none;"></div>
+    </div>
+
+    <!-- Load Telescope with project ID -->
+    <script src="dist/telescope.standalone.min.js?project=4fde74a0-7da3-4df2-b21d-15a0c37084c2&endpoint=http://localhost:8080"></script>
+
+    <script>
+        function showResult(message, type = 'info') {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            resultDiv.className = `result ${type}`;
+            resultDiv.textContent = message;
+        }
+
+        function testJavaScriptError() {
+            try {
+                // This will throw a ReferenceError
+                console.log(undefinedVariable);
+            } catch (error) {
+                console.error('JavaScript Error caught:', error);
+                showResult('JavaScript Error triggered and should be captured by Telescope', 'success');
+            }
+        }
+
+        function testTypeError() {
+            try {
+                // This will throw a TypeError
+                null.someMethod();
+            } catch (error) {
+                console.error('TypeError caught:', error);
+                showResult('TypeError triggered and should be captured by Telescope', 'success');
+            }
+        }
+
+        function testReferenceError() {
+            try {
+                // This will throw a ReferenceError
+                nonExistentFunction();
+            } catch (error) {
+                console.error('ReferenceError caught:', error);
+                showResult('ReferenceError triggered and should be captured by Telescope', 'success');
+            }
+        }
+
+        function testCustomError() {
+            try {
+                throw new Error('This is a custom test error for Telescope integration');
+            } catch (error) {
+                console.error('Custom Error caught:', error);
+                showResult('Custom Error triggered and should be captured by Telescope', 'success');
+            }
+        }
+
+        function testAsyncError() {
+            setTimeout(() => {
+                try {
+                    throw new Error('Async error for Telescope testing');
+                } catch (error) {
+                    console.error('Async Error caught:', error);
+                    showResult('Async Error triggered and should be captured by Telescope', 'success');
+                }
+            }, 100);
+        }
+
+        function testPromiseRejection() {
+            Promise.reject(new Error('Promise rejection for Telescope testing'))
+                .catch(error => {
+                    console.error('Promise Rejection caught:', error);
+                    showResult('Promise Rejection triggered and should be captured by Telescope', 'success');
+                });
+        }
+
+        function captureManualError() {
+            if (window.Telescope && window.Telescope.captureException) {
+                try {
+                    throw new Error('Manual error capture test');
+                } catch (error) {
+                    window.Telescope.captureException(error);
+                    showResult('Manual error capture called - check backend for data', 'success');
+                }
+            } else {
+                showResult('Telescope not available - check console for initialization', 'error');
+            }
+        }
+
+        function captureMessage() {
+            if (window.Telescope && window.Telescope.captureMessage) {
+                window.Telescope.captureMessage('Test message from integration test', 'info');
+                showResult('Manual message capture called - check backend for data', 'success');
+            } else {
+                showResult('Telescope not available - check console for initialization', 'error');
+            }
+        }
+
+        // Log when page loads
+        window.addEventListener('load', () => {
+            console.log('🔭 Telescope Integration Test Page Loaded');
+            console.log('Project ID: 4fde74a0-7da3-4df2-b21d-15a0c37084c2');
+            console.log('Backend: http://localhost:8080');
+            
+            if (window.Telescope) {
+                console.log('✅ Telescope is available:', window.Telescope);
+                showResult('✅ Telescope loaded successfully! Ready to test error capture.', 'success');
+            } else {
+                console.error('❌ Telescope not found');
+                showResult('❌ Telescope failed to load. Check console for errors.', 'error');
+            }
+        });
+
+        // Test unhandled errors (these should be caught automatically)
+        window.addEventListener('error', (event) => {
+            console.log('Global error handler triggered:', event.error);
+        });
+
+        window.addEventListener('unhandledrejection', (event) => {
+            console.log('Unhandled promise rejection:', event.reason);
+        });
+    </script>
+</body>
+</html>

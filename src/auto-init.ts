@@ -120,7 +120,7 @@ function extractConfigFromScript(): AutoInitConfig {
  * Build DSN from project ID and endpoint
  */
 function buildDSN(projectId: string, endpoint?: string): string {
-  const baseEndpoint = endpoint || 'https://telescope.tradyfi.io';
+  const baseEndpoint = endpoint || 'http://localhost:8080';
   return `${baseEndpoint}/api/v1/events/${projectId}`;
 }
 
