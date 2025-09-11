@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telescope Script Tag Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .demo-section {
+            background: #f5f5f5;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .button {
+            background: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .button:hover {
+            background: #0056b3;
+        }
+        .error-button {
+            background: #dc3545;
+        }
+        .error-button:hover {
+            background: #c82333;
+        }
+        .success {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .info {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔭 Telescope Script Tag Demo</h1>
+    
+    <div class="demo-section">
+        <h2>How to Use Telescope with Script Tag</h2>
+        <p>Simply include the Telescope script with your project ID as a parameter:</p>
+        
+        <div class="code">
+&lt;!-- Method 1: Project ID in URL parameter --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@ultron.studio/telescope@latest/dist/telescope.standalone.min.js?project=your-project-id"&gt;&lt;/script&gt;
+
+&lt;!-- Method 2: Project ID in data attribute --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@ultron.studio/telescope@latest/dist/telescope.standalone.min.js" 
+        data-project-id="your-project-id"&gt;&lt;/script&gt;
+
+&lt;!-- Method 3: With additional configuration --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/@ultron.studio/telescope@latest/dist/telescope.standalone.min.js?project=your-project-id" 
+        data-environment="production" 
+        data-debug="true"&gt;&lt;/script&gt;
+        </div>
+        
+        <p><strong>That's it!</strong> Telescope will automatically:</p>
+        <ul>
+            <li>Initialize with your project ID</li>
+            <li>Start monitoring for errors</li>
+            <li>Track performance metrics</li>
+            <li>Capture unhandled exceptions</li>
+            <li>Send data to your Telescope backend</li>
+        </ul>
+    </div>
+
+    <div class="demo-section">
+        <h2>Live Demo</h2>
+        <p>This page is using Telescope with auto-initialization. Try the buttons below to see it in action:</p>
+        
+        <button class="button" onclick="testError()">Trigger Test Error</button>
+        <button class="button" onclick="testMessage()">Send Test Message</button>
+        <button class="button" onclick="testPerformance()">Test Performance</button>
+        <button class="button error-button" onclick="testUnhandledError()">Trigger Unhandled Error</button>
+        <button class="button" onclick="testBreadcrumb()">Add Breadcrumb</button>
+        <button class="button" onclick="testUser()">Set User Info</button>
+    </div>
+
+    <div class="demo-section">
+        <h2>Configuration Options</h2>
+        <p>You can configure Telescope using data attributes on the script tag:</p>
+        
+        <div class="code">
+&lt;script src="telescope.standalone.min.js?project=your-project-id"
+        data-environment="production"
+        data-debug="true"
+        data-endpoint="https://your-telescope-backend.com"&gt;&lt;/script&gt;
+        </div>
+        
+        <h3>Available Data Attributes:</h3>
+        <ul>
+            <li><code>data-project-id</code> - Your Telescope project ID</li>
+            <li><code>data-environment</code> - Environment (production, development, staging)</li>
+            <li><code>data-debug</code> - Enable debug mode (true/false)</li>
+            <li><code>data-endpoint</code> - Custom Telescope backend endpoint</li>
+        </ul>
+    </div>
+
+    <div class="demo-section">
+        <h2>Advanced Usage</h2>
+        <p>If you need more control, you can still access the Telescope instance:</p>
+        
+        <div class="code">
+// Access the global Telescope instance
+const telescope = window.Telescope;
+
+// Or use the global functions
+Telescope.captureException(new Error('Custom error'));
+Telescope.captureMessage('Custom message');
+Telescope.addBreadcrumb({
+    message: 'User clicked button',
+    level: 'info'
+});
+        </div>
+    </div>
+
+    <div class="demo-section">
+        <h2>Status</h2>
+        <div id="status">
+            <p>Checking Telescope status...</p>
+        </div>
+    </div>
+
+    <!-- Telescope Script with Auto-Initialization -->
+    <script src="../dist/telescope.standalone.min.js?project=demo-project-123" 
+            data-environment="development" 
+            data-debug="true"></script>
+
+    <script>
+        // Demo functions
+        function testError() {
+            try {
+                throw new Error('This is a test error from the demo page');
+            } catch (error) {
+                // Telescope will automatically capture this
+                console.log('Error caught:', error.message);
+                showStatus('Test error triggered and captured by Telescope', 'success');
+            }
+        }
+
+        function testMessage() {
+            if (window.Telescope && window.Telescope.captureMessage) {
+                window.Telescope.captureMessage('Hello from Telescope demo!', 'info');
+                showStatus('Test message sent to Telescope', 'success');
+            } else {
+                showStatus('Telescope not available', 'error');
+            }
+        }
+
+        function testPerformance() {
+            if (window.Telescope && window.Telescope.measurePerformance) {
+                const start = performance.now();
+                // Simulate some work
+                setTimeout(() => {
+                    const duration = performance.now() - start;
+                    window.Telescope.measurePerformance('demo-operation', duration);
+                    showStatus(`Performance measurement recorded: ${duration.toFixed(2)}ms`, 'success');
+                }, 100);
+            } else {
+                showStatus('Telescope not available', 'error');
+            }
+        }
+
+        function testUnhandledError() {
+            // This will trigger the global error handler
+            setTimeout(() => {
+                throw new Error('This is an unhandled error - Telescope should catch this automatically');
+            }, 100);
+            showStatus('Unhandled error triggered - check console and Telescope dashboard', 'info');
+        }
+
+        function testBreadcrumb() {
+            if (window.Telescope && window.Telescope.addBreadcrumb) {
+                window.Telescope.addBreadcrumb({
+                    message: 'User clicked demo button',
+                    level: 'info',
+                    category: 'user-action'
+                });
+                showStatus('Breadcrumb added to Telescope', 'success');
+            } else {
+                showStatus('Telescope not available', 'error');
+            }
+        }
+
+        function testUser() {
+            if (window.Telescope && window.Telescope.setUser) {
+                window.Telescope.setUser({
+                    id: 'demo-user-123',
+                    username: 'demo-user',
+                    email: 'demo@example.com'
+                });
+                showStatus('User information set in Telescope', 'success');
+            } else {
+                showStatus('Telescope not available', 'error');
+            }
+        }
+
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerHTML = `<p class="${type}">${message}</p>`;
+        }
+
+        // Check Telescope status on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                if (window.Telescope) {
+                    showStatus('✅ Telescope is loaded and ready!', 'success');
+                } else {
+                    showStatus('❌ Telescope failed to load', 'error');
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

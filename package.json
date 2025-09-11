@@ -1,6 +1,6 @@
 {
   "name": "@ultron.studio/telescope",
-  "version": "2.0.2",
+  "version": "3.0.1",
   "description": "Error monitoring and logging system for Telegram Mini Apps",
   "main": "dist/index.js",
   "module": "dist/index.esm.js",
@@ -9,6 +9,9 @@
     "dist",
     "README.md"
   ],
+  "browser": "dist/telescope.standalone.min.js",
+  "unpkg": "dist/telescope.standalone.min.js",
+  "jsdelivr": "dist/telescope.standalone.min.js",
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",

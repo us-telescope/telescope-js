@@ -48,6 +48,35 @@ export default [
     ],
     external: ['stacktrace-js']
   },
+  // Standalone script with auto-initialization
+  {
+    input: 'src/standalone.ts',
+    output: [
+      {
+        file: 'dist/telescope.standalone.js',
+        format: 'iife',
+        sourcemap: true,
+        name: 'Telescope'
+      },
+      {
+        file: 'dist/telescope.standalone.min.js',
+        format: 'iife',
+        sourcemap: true,
+        name: 'Telescope',
+        plugins: [terser()]
+      }
+    ],
+    plugins: [
+      resolve({
+        browser: true,
+        preferBuiltins: false
+      }),
+      commonjs(),
+      typescript({
+        tsconfig: './tsconfig.json'
+      })
+    ]
+  },
   {
     input: 'dist/index.d.ts',
     output: [{ file: 'dist/index.d.ts', format: 'esm' }],

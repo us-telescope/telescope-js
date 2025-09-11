@@ -8,6 +8,48 @@ A comprehensive, enterprise-grade error monitoring and performance tracking syst
 
 ## 🚀 Quick Start
 
+### Method 1: Script Tag (Easiest)
+
+Simply include the Telescope script with your project ID:
+
+```html
+<!-- Basic usage with project ID in URL -->
+<script src="https://cdn.jsdelivr.net/npm/@ultron.studio/telescope@latest/dist/telescope.standalone.min.js?project=your-project-id"></script>
+
+<!-- With additional configuration -->
+<script src="https://cdn.jsdelivr.net/npm/@ultron.studio/telescope@latest/dist/telescope.standalone.min.js?project=your-project-id" 
+        data-environment="production" 
+        data-debug="true"></script>
+```
+
+**That's it!** Telescope will automatically:
+- Initialize with your project ID
+- Start monitoring for errors
+- Track performance metrics
+- Capture unhandled exceptions
+- Send data to your Telescope backend
+
+#### Script Tag Configuration Options
+
+You can configure Telescope using data attributes on the script tag:
+
+| Attribute | Description | Example |
+|-----------|-------------|---------|
+| `data-project-id` | Your Telescope project ID | `data-project-id="your-project-id"` |
+| `data-environment` | Environment (production, development, staging) | `data-environment="production"` |
+| `data-debug` | Enable debug mode (true/false) | `data-debug="true"` |
+| `data-endpoint` | Custom Telescope backend endpoint | `data-endpoint="https://your-backend.com"` |
+
+**Example with all options:**
+```html
+<script src="https://cdn.jsdelivr.net/npm/@ultron.studio/telescope@latest/dist/telescope.standalone.min.js?project=your-project-id"
+        data-environment="production"
+        data-debug="false"
+        data-endpoint="https://api.your-telescope.com"></script>
+```
+
+### Method 2: NPM Package
+
 ```bash
 npm install @ultron.studio/telescope
 ```
