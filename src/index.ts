@@ -51,8 +51,6 @@ export { PerformanceMonitor } from './utils/performance';
 export { SessionReplay } from './utils/session-replay';
 export { OfflineManager } from './utils/offline';
 
-// React integration (optional - requires React to be installed)
-// export * from './react';
 
 // Default export for convenience
 export { Telescope as default } from './telescope';

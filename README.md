@@ -110,7 +110,6 @@ captureException(new Error('Something went wrong'));
 
 ### 🔧 **Developer Experience**
 - **TypeScript Support**: Full type safety and IntelliSense
-- **React Integration**: Hooks and components for React applications
 - **Multiple Formats**: NPM package, CDN bundle, or script tag integration
 - **Flexible Configuration**: Extensive configuration options for all environments
 - **Debug Tools**: Comprehensive debugging and testing utilities
@@ -441,48 +440,48 @@ try {
 }
 ```
 
-### React Integration
+### Framework Integration
 
-#### Hooks
+Telescope works with any JavaScript framework or vanilla JavaScript. Here are some integration examples:
+
+#### Vanilla JavaScript
 
 ```javascript
-import { 
-  useTelescope, 
-  useErrorHandler, 
-  usePerformanceMonitoring,
-  useSessionReplay,
-  useOfflineStatus 
-} from '@ultron.studio/telescope';
+// Global error handling
+window.addEventListener('error', (event) => {
+  captureException(event.error);
+});
 
-function MyComponent() {
-  const { handleError } = useErrorHandler();
-  const { metrics, measure } = usePerformanceMonitoring();
-  const { startRecording, stopRecording } = useSessionReplay();
-  const { isOffline, queueSize } = useOfflineStatus();
-  
-  // Your component logic
-}
+// Performance monitoring
+const observer = new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    measurePerformance(entry.name, entry.duration);
+  }
+});
+observer.observe({ entryTypes: ['measure', 'navigation'] });
 ```
 
-#### Components
+#### Vue.js Integration
 
 ```javascript
-import { 
-  TelescopeErrorBoundary,
-  TelescopePerformanceMonitor,
-  TelescopeOfflineIndicator 
-} from '@ultron.studio/telescope';
+// In your Vue app
+app.config.errorHandler = (err, instance, info) => {
+  captureException(err, {
+    extra: { component: instance?.$options.name, info }
+  });
+};
+```
 
-function App() {
-  return (
-    <TelescopeErrorBoundary>
-      <TelescopeOfflineIndicator>
-        <TelescopePerformanceMonitor componentName="App">
-          {/* Your app content */}
-        </TelescopePerformanceMonitor>
-      </TelescopeOfflineIndicator>
-    </TelescopeErrorBoundary>
-  );
+#### Angular Integration
+
+```javascript
+// In your Angular app
+import { ErrorHandler } from '@angular/core';
+
+export class TelescopeErrorHandler implements ErrorHandler {
+  handleError(error: any): void {
+    captureException(error);
+  }
 }
 ```
 
@@ -493,7 +492,7 @@ function App() {
 - **Performance Tracking**: Real-time Web Vitals and custom performance metrics
 - **Session Replay**: Complete user interaction recording with privacy controls
 - **Offline Support**: Reliable error queuing and automatic synchronization
-- **React Integration**: Seamless integration with React applications
+- **Framework Agnostic**: Works with any JavaScript framework or vanilla JavaScript
 
 ### **Developer Experience**
 - **TypeScript Support**: Full type safety and excellent IntelliSense
@@ -608,7 +607,7 @@ MIT License - see LICENSE file for details.
 - [x] **Performance monitoring** - Web Vitals, custom metrics, resource timing
 - [x] **User session replay** - Interaction tracking with privacy controls
 - [x] **Advanced filtering and grouping** - Client-side filtering and error grouping
-- [x] **React integration** - Hooks and components for React applications
+- [x] **Framework agnostic** - Works with any JavaScript framework or vanilla JavaScript
 - [x] **Enhanced error capture** - Source maps, context, and sensitive data sanitization
 - [x] **Offline support** - Error queuing and automatic sync
 - [x] **Advanced breadcrumbs** - Comprehensive user action tracking
