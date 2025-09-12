@@ -368,11 +368,45 @@ class HttpTransport {
     return null;
   }
 
-  extractStackTrace(event: ErrorEvent): string | null {
+  extractStackTrace(event: ErrorEvent): any | null {
     if (event.exception?.values?.[0]?.stacktrace?.frames) {
-      return event.exception.values[0].stacktrace.frames
-        .map((frame: any) => `    at ${frame.function || 'anonymous'} (${frame.filename}:${frame.lineno}:${frame.colno})`)
-        .join('\n');
+      // Return the structured JSON format instead of converting to string
+      return {
+        frames: event.exception.values[0].stacktrace.frames.map((frame: any) => {
+          // Parse the context_line if it exists and contains stack trace info
+          let contextLine = frame.context ? frame.context.join('\n') : undefined;
+          let functionName = frame.function || 'unknown';
+          let filename = frame.filename || 'unknown';
+          let lineno = frame.lineno || 0;
+          let colno = frame.colno || 0;
+
+          // If we have a context_line that looks like a stack trace, try to parse it
+          if (contextLine && contextLine.includes(' at ')) {
+            const stackMatch = contextLine.match(/at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)/) || 
+                             contextLine.match(/at\s+(.+?):(\d+):(\d+)/) ||
+                             contextLine.match(/at\s+(.+?)\s+\((.+?)\)/);
+            
+            if (stackMatch) {
+              functionName = stackMatch[1] || 'unknown';
+              filename = stackMatch[2] || stackMatch[1] || 'unknown';
+              lineno = parseInt(stackMatch[3] || stackMatch[2]) || 0;
+              colno = parseInt(stackMatch[4] || stackMatch[3]) || 0;
+            }
+          }
+
+          return {
+            function: functionName,
+            filename: filename,
+            lineno: lineno,
+            colno: colno,
+            context_line: contextLine,
+            in_app: frame.in_app || false,
+            abs_path: frame.abs_path,
+            vars: frame.vars,
+            module: frame.module
+          };
+        })
+      };
     }
     return null;
   }
