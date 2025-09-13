@@ -99,8 +99,14 @@ captureException(new Error('Something went wrong'));
 ### 🍞 **Enhanced Breadcrumbs**
 - **Comprehensive Tracking**: User actions, navigation, API calls, and custom events
 - **Smart Categorization**: Automatic categorization of different event types
-- **Context Preservation**: Rich context data for better debugging
-- **Performance Integration**: Automatic performance breadcrumbs
+
+### 🎯 **Advanced Sampling**
+- **Client-Side Sampling**: Sentry-like sampling strategies to reduce network traffic
+- **Level-Based Sampling**: Different rates for fatal, error, warning, info, and debug levels
+- **User-Based Sampling**: Boost sampling for new users and track user error patterns
+- **Time-Based Sampling**: Adjust sampling rates during business hours
+- **Rate Limiting**: Prevent overwhelming your backend with too many events
+- **Disabled by Default**: Sampling is off by default for maximum error capture
 
 ### 🌐 **Advanced Context Collection**
 - **Browser Information**: Detailed device, browser, and network data
@@ -166,7 +172,7 @@ captureMessage('User performed important action', 'info');
 import { init } from '@ultron.studio/telescope';
 
 const telescope = init({
-  dsn: 'https://api.telescope.dev/123456',
+  dsn: 'https://ingest.telescope.dev/project-id',
   environment: 'production',
   release: '1.0.0',
   debug: false,
@@ -209,6 +215,34 @@ const telescope = init({
     retryDelay: 1000
   },
   
+  // Advanced sampling configuration (disabled by default)
+  sampling: {
+    enabled: false,  // Set to true to enable sampling
+    baseRate: 1.0,  // Base sampling rate (0.0 to 1.0)
+    levelRates: {
+      fatal: 1.0,    // Always sample fatal errors
+      error: 1.0,    // Always sample errors
+      warning: 0.5,  // 50% of warnings
+      info: 0.1,     // 10% of info messages
+      debug: 0.01    // 1% of debug messages
+    },
+    userSampling: {
+      enabled: false,
+      newUserBoost: 1.5,      // Boost sampling for new users
+      newUserThreshold: 10    // First 10 errors per user
+    },
+    timeSampling: {
+      enabled: false,
+      businessHoursMultiplier: 1.2, // Boost during business hours
+      businessHoursStart: 9,        // 9 AM
+      businessHoursEnd: 17          // 5 PM
+    },
+    rateLimiting: {
+      enabled: false,
+      maxEventsPerMinute: 100       // Rate limit per minute
+    }
+  },
+  
   beforeSend: (event) => {
     // Filter or modify events before sending
     if (event.exception?.values?.[0]?.value?.includes('ignore')) {
@@ -237,7 +271,14 @@ Initialize Telescope with the given configuration.
 - `config.release` (string, optional): Release version
 - `config.debug` (boolean, optional): Enable debug logging (default: false)
 - `config.maxBreadcrumbs` (number, optional): Maximum breadcrumbs to store (default: 50)
-- `config.sampleRate` (number, optional): Error sampling rate 0-1 (default: 1.0)
+- `config.sampleRate` (number, optional): Legacy sampling rate 0-1 (default: 1.0)
+- `config.sampling` (object, optional): Advanced sampling configuration (disabled by default)
+  - `config.sampling.enabled` (boolean): Enable advanced sampling (default: false)
+  - `config.sampling.baseRate` (number): Base sampling rate 0-1 (default: 1.0)
+  - `config.sampling.levelRates` (object): Per-level sampling rates
+  - `config.sampling.userSampling` (object): User-based sampling settings
+  - `config.sampling.timeSampling` (object): Time-based sampling settings
+  - `config.sampling.rateLimiting` (object): Rate limiting settings
 - `config.beforeSend` (function, optional): Event filter function
 - `config.beforeBreadcrumb` (function, optional): Breadcrumb filter function
 
@@ -319,6 +360,86 @@ setContext('custom', {
 ```
 
 ## 🚀 Enhanced Features API
+
+### Advanced Sampling
+
+Telescope provides sophisticated client-side sampling capabilities similar to Sentry, allowing you to control which errors are captured and sent to your backend.
+
+#### Sampling Configuration
+
+```javascript
+import { init } from '@ultron.studio/telescope';
+
+const telescope = init({
+  dsn: 'https://your-telescope-endpoint.com/your-project-id',
+  sampling: {
+    enabled: true,  // Enable advanced sampling
+    baseRate: 0.5,  // 50% base sampling rate
+    
+    // Per-level sampling rates
+    levelRates: {
+      fatal: 1.0,    // Always sample fatal errors
+      error: 1.0,    // Always sample errors
+      warning: 0.5,  // 50% of warnings
+      info: 0.1,     // 10% of info messages
+      debug: 0.01    // 1% of debug messages
+    },
+    
+    // User-based sampling
+    userSampling: {
+      enabled: true,
+      newUserBoost: 1.5,      // 50% boost for new users
+      newUserThreshold: 10    // First 10 errors per user
+    },
+    
+    // Time-based sampling
+    timeSampling: {
+      enabled: true,
+      businessHoursMultiplier: 1.2, // 20% boost during business hours
+      businessHoursStart: 9,        // 9 AM
+      businessHoursEnd: 17          // 5 PM
+    },
+    
+    // Rate limiting
+    rateLimiting: {
+      enabled: true,
+      maxEventsPerMinute: 50        // Max 50 events per minute
+    }
+  }
+});
+```
+
+#### Sampling Statistics
+
+```javascript
+import { getSamplingStats } from '@ultron.studio/telescope';
+
+// Get current sampling statistics
+const stats = getSamplingStats();
+console.log('Sampled events:', stats.sampled);
+console.log('Dropped events:', stats.dropped);
+console.log('Effective rate:', stats.effectiveRate);
+```
+
+#### Sampling Decision Reasons
+
+When sampling is enabled, you can see why events were sampled or dropped:
+
+```javascript
+// Enable debug mode to see sampling decisions
+const telescope = init({
+  dsn: 'your-dsn',
+  debug: true,
+  sampling: {
+    enabled: true,
+    baseRate: 0.5
+  }
+});
+
+// This will log sampling decisions to console:
+// [Telescope] Error sampled out: rate_limit (rate: 0.0)
+// [Telescope] Error sampled: random (rate: 0.5)
+```
 
 ### Performance Monitoring
 

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telescope Client-Side Sampling Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        .log {
+            background: #000;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .config {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .config label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .config input, .config select {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔭 Telescope Client-Side Sampling Demo</h1>
+        <p>This demo shows how client-side sampling works with different configurations.</p>
+        
+        <div class="config">
+            <div>
+                <label for="baseRate">Base Sampling Rate:</label>
+                <input type="range" id="baseRate" min="0" max="1" step="0.1" value="0.5">
+                <span id="baseRateValue">50%</span>
+            </div>
+            <div>
+                <label for="level">Error Level:</label>
+                <select id="level">
+                    <option value="fatal">Fatal</option>
+                    <option value="error" selected>Error</option>
+                    <option value="warning">Warning</option>
+                    <option value="info">Info</option>
+                    <option value="debug">Debug</option>
+                </select>
+            </div>
+            <div>
+                <label for="userSampling">User Sampling:</label>
+                <select id="userSampling">
+                    <option value="disabled">Disabled</option>
+                    <option value="enabled" selected>Enabled</option>
+                </select>
+            </div>
+            <div>
+                <label for="timeSampling">Time Sampling:</label>
+                <select id="timeSampling">
+                    <option value="disabled">Disabled</option>
+                    <option value="enabled" selected>Enabled</option>
+                </select>
+            </div>
+        </div>
+
+        <button onclick="updateConfig()">Update Configuration</button>
+        <button onclick="sendTestErrors()">Send 20 Test Errors</button>
+        <button onclick="clearLog()">Clear Log</button>
+    </div>
+
+    <div class="container">
+        <h2>Sampling Statistics</h2>
+        <div class="stats" id="stats">
+            <div>User Error Count: <span id="userErrorCount">0</span></div>
+            <div>Events This Minute: <span id="eventsThisMinute">0</span></div>
+            <div>Rate Limited: <span id="rateLimited">false</span></div>
+        </div>
+        <button onclick="updateStats()">Refresh Stats</button>
+    </div>
+
+    <div class="container">
+        <h2>Event Log</h2>
+        <div class="log" id="log"></div>
+    </div>
+
+    <script type="module">
+        import { init, captureException, captureMessage, getSamplingStats } from '../src/telescope.js';
+
+        // Initialize Telescope with advanced sampling
+        init({
+            dsn: 'http://localhost:8080/api/v1/events/',
+            debug: true,
+            environment: 'demo',
+            sampling: {
+                enabled: true,
+                baseRate: 0.5,
+                levelRates: {
+                    fatal: 1.0,
+                    error: 1.0,
+                    warning: 0.5,
+                    info: 0.1,
+                    debug: 0.01
+                },
+                userSampling: {
+                    enabled: true,
+                    newUserBoost: 1.5,
+                    newUserThreshold: 10
+                },
+                timeSampling: {
+                    enabled: true,
+                    businessHoursMultiplier: 1.5,
+                    businessHoursStart: 9,
+                    businessHoursEnd: 18
+                },
+                rateLimiting: {
+                    enabled: true,
+                    maxEventsPerMinute: 50
+                }
+            }
+        });
+
+        let errorCount = 0;
+
+        function log(message) {
+            const logElement = document.getElementById('log');
+            const timestamp = new Date().toLocaleTimeString();
+            logElement.innerHTML += `[${timestamp}] ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function updateStats() {
+            const stats = getSamplingStats();
+            if (stats) {
+                document.getElementById('userErrorCount').textContent = stats.userErrorCount;
+                document.getElementById('eventsThisMinute').textContent = stats.eventsThisMinute;
+                document.getElementById('rateLimited').textContent = stats.isRateLimited;
+            }
+        }
+
+        function updateConfig() {
+            const baseRate = parseFloat(document.getElementById('baseRate').value);
+            const level = document.getElementById('level').value;
+            const userSampling = document.getElementById('userSampling').value === 'enabled';
+            const timeSampling = document.getElementById('timeSampling').value === 'enabled';
+
+            // Reinitialize with new config
+            init({
+                dsn: 'http://localhost:8080/api/v1/events/',
+                debug: true,
+                environment: 'demo',
+                sampling: {
+                    enabled: true,
+                    baseRate: baseRate,
+                    levelRates: {
+                        fatal: 1.0,
+                        error: 1.0,
+                        warning: 0.5,
+                        info: 0.1,
+                        debug: 0.01
+                    },
+                    userSampling: {
+                        enabled: userSampling,
+                        newUserBoost: 1.5,
+                        newUserThreshold: 10
+                    },
+                    timeSampling: {
+                        enabled: timeSampling,
+                        businessHoursMultiplier: 1.5,
+                        businessHoursStart: 9,
+                        businessHoursEnd: 18
+                    },
+                    rateLimiting: {
+                        enabled: true,
+                        maxEventsPerMinute: 50
+                    }
+                }
+            });
+
+            log(`Configuration updated: baseRate=${baseRate}, level=${level}, userSampling=${userSampling}, timeSampling=${timeSampling}`);
+        }
+
+        async function sendTestErrors() {
+            const level = document.getElementById('level').value;
+            const count = 20;
+            
+            log(`Sending ${count} test errors with level: ${level}`);
+            
+            for (let i = 1; i <= count; i++) {
+                try {
+                    if (level === 'error' || level === 'fatal') {
+                        throw new Error(`Test error ${i} for ${level} level`);
+                    } else {
+                        await captureMessage(`Test message ${i} for ${level} level`, level, {
+                            user: { id: `test-user-${Math.floor(i / 5)}` } // Different user every 5 errors
+                        });
+                    }
+                } catch (error) {
+                    await captureException(error, {
+                        user: { id: `test-user-${Math.floor(i / 5)}` }
+                    });
+                }
+                
+                // Small delay to avoid overwhelming
+                await new Promise(resolve => setTimeout(resolve, 10));
+            }
+            
+            log(`Finished sending ${count} test errors`);
+            updateStats();
+        }
+
+        function clearLog() {
+            document.getElementById('log').innerHTML = '';
+        }
+
+        // Update base rate display
+        document.getElementById('baseRate').addEventListener('input', function() {
+            document.getElementById('baseRateValue').textContent = Math.round(this.value * 100) + '%';
+        });
+
+        // Initial stats update
+        updateStats();
+        setInterval(updateStats, 5000); // Update stats every 5 seconds
+
+        // Make functions global
+        window.updateConfig = updateConfig;
+        window.sendTestErrors = sendTestErrors;
+        window.clearLog = clearLog;
+        window.updateStats = updateStats;
+
+        log('Telescope initialized with client-side sampling');
+    </script>
+</body>
+</html>

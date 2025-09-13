@@ -31,7 +31,7 @@ export class BreadcrumbManager {
   }
 
   // Convenience methods for common breadcrumb types
-  addConsole(level: 'error' | 'warning' | 'info' | 'debug', message: string, data?: any): void {
+  addConsole(level: 'fatal' | 'error' | 'warning' | 'info' | 'debug', message: string, data?: any): void {
     this.add({
       type: 'console',
       category: 'console',

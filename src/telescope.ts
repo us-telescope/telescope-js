@@ -7,11 +7,13 @@ import { BreadcrumbManager } from './breadcrumb';
 import { PerformanceMonitor } from './utils/performance';
 import { SessionReplay } from './utils/session-replay';
 import { OfflineManager } from './utils/offline';
+import { ClientSampler } from './utils/sampling';
 
 export class Telescope {
   private config: TelescopeConfig;
   private transport: HttpTransport | ConsoleTransport;
   private breadcrumbManager: BreadcrumbManager;
+  private sampler: ClientSampler;
   private isInitialized: boolean = false;
 
   constructor(config: TelescopeConfig) {
@@ -50,10 +52,37 @@ export class Telescope {
         offline: false,
         maxDepth: 50
       },
+      sampling: {
+        enabled: false,
+        baseRate: 1.0,
+        levelRates: {
+          fatal: 1.0,
+          error: 1.0,
+          warning: 0.5,
+          info: 0.1,
+          debug: 0.01
+        },
+        userSampling: {
+          enabled: false,
+          newUserBoost: 1.5,
+          newUserThreshold: 10
+        },
+        timeSampling: {
+          enabled: false,
+          businessHoursMultiplier: 1.2,
+          businessHoursStart: 9,
+          businessHoursEnd: 17
+        },
+        rateLimiting: {
+          enabled: false,
+          maxEventsPerMinute: 100
+        }
+      },
       ...config
     };
 
     this.breadcrumbManager = new BreadcrumbManager(this.config.maxBreadcrumbs);
+    this.sampler = new ClientSampler(this.config);
     
     // Choose transport based on DSN
     if (this.config.dsn && this.config.dsn.startsWith('http')) {
@@ -168,8 +197,12 @@ export class Telescope {
 
   async captureException(error: Error, context?: Partial<ErrorEvent>): Promise<void> {
     try {
-      // Check sample rate
-      if (Math.random() > this.config.sampleRate!) {
+      // Check advanced sampling
+      const samplingDecision = this.sampler.shouldSample('error', error, context?.user);
+      if (!samplingDecision.shouldSample) {
+        if (this.config.debug) {
+          console.log(`[Telescope] Error sampled out: ${samplingDecision.reason} (rate: ${samplingDecision.samplingRate})`);
+        }
         return;
       }
 
@@ -228,8 +261,12 @@ export class Telescope {
 
   async captureMessage(message: string, level: LogLevel = 'info', context?: Partial<ErrorEvent>): Promise<void> {
     try {
-      // Check sample rate
-      if (Math.random() > this.config.sampleRate!) {
+      // Check advanced sampling
+      const samplingDecision = this.sampler.shouldSample(level, undefined, context?.user);
+      if (!samplingDecision.shouldSample) {
+        if (this.config.debug) {
+          console.log(`[Telescope] Message sampled out: ${samplingDecision.reason} (rate: ${samplingDecision.samplingRate})`);
+        }
         return;
       }
 
@@ -371,6 +408,11 @@ export class Telescope {
 
   getOfflineQueueSize(): number {
     return OfflineManager.getQueueSize();
+  }
+
+  // Sampling statistics
+  getSamplingStats() {
+    return this.sampler.getStats();
   }
 
   processOfflineQueue(): Promise<void> {
@@ -541,4 +583,12 @@ export function processOfflineQueue(): Promise<void> {
     return Promise.resolve();
   }
   return globalTelescope.processOfflineQueue();
+}
+
+// Sampling statistics
+export function getSamplingStats() {
+  if (!globalTelescope) {
+    return null;
+  }
+  return globalTelescope.getSamplingStats();
 }

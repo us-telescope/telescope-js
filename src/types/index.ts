@@ -10,6 +10,34 @@ export interface TelescopeConfig {
   maxRetries?: number;
   retryDelay?: number;
   
+  // Advanced sampling configuration
+  sampling?: {
+    enabled?: boolean;
+    baseRate?: number;
+    levelRates?: {
+      fatal?: number;
+      error?: number;
+      warning?: number;
+      info?: number;
+      debug?: number;
+    };
+    userSampling?: {
+      enabled?: boolean;
+      newUserBoost?: number;
+      newUserThreshold?: number;
+    };
+    timeSampling?: {
+      enabled?: boolean;
+      businessHoursMultiplier?: number;
+      businessHoursStart?: number;
+      businessHoursEnd?: number;
+    };
+    rateLimiting?: {
+      enabled?: boolean;
+      maxEventsPerMinute?: number;
+    };
+  };
+  
   // Performance monitoring
   performance?: {
     enabled?: boolean;
@@ -50,7 +78,7 @@ export interface TelescopeConfig {
 export interface ErrorEvent {
   event_id: string;
   timestamp: number;
-  level: 'error' | 'warning' | 'info' | 'debug';
+  level: 'fatal' | 'error' | 'warning' | 'info' | 'debug';
   platform: 'javascript';
   sdk: {
     name: string;
@@ -101,7 +129,7 @@ export interface Breadcrumb {
   category?: string;
   message?: string;
   data?: Record<string, any>;
-  level?: 'error' | 'warning' | 'info' | 'debug';
+  level?: 'fatal' | 'error' | 'warning' | 'info' | 'debug';
 }
 
 export interface User {
@@ -139,4 +167,4 @@ export interface Transport {
   send(event: ErrorEvent): Promise<void>;
 }
 
-export type LogLevel = 'error' | 'warning' | 'info' | 'debug';
+export type LogLevel = 'fatal' | 'error' | 'warning' | 'info' | 'debug';

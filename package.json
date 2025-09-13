@@ -1,6 +1,6 @@
 {
   "name": "@ultron.studio/telescope",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "description": "Error monitoring and logging system for Telegram Mini Apps",
   "main": "dist/index.js",
   "module": "dist/index.esm.js",
