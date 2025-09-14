@@ -6,7 +6,7 @@ async function testClientAPI() {
     
     try {
         // Test the backend API directly to see current format
-        const response = await fetch('http://localhost:8080/api/v1/events?project_id=TS-524312&limit=1');
+        const response = await fetch('http://localhost:8080/api/v1/events?project_id=TS-464885&limit=1');
         const data = await response.json();
         
         if (data.events && data.events.length > 0) {
